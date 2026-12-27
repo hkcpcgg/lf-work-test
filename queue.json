@@ -1,0 +1,22 @@
+{
+ "items": [
+  {
+   "branch": "g35-a",
+   "sha": "b421cf5b3b38010e8e4a1e58291c012d713ab340",
+   "review": "5운영-1227-00",
+   "title": "가짜 자료 g35-a"
+  },
+  {
+   "branch": "g35-b",
+   "sha": "f8702831c13ceeb6df49b2758652b4e14d0e4be2",
+   "review": "5운영-1227-00",
+   "title": "가짜 자료 g35-b"
+  },
+  {
+   "branch": "g35-oldok",
+   "sha": "cb7c03985ab97e4af6e464131e06ff007092ddd9",
+   "review": "5운영-1227-00",
+   "title": "가짜 자료 g35-oldok"
+  }
+ ]
+}
