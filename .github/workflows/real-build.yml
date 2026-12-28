@@ -1,0 +1,21 @@
+# 시험 · 우리 이야기 · 사랑흐름의 진짜 낱장 프로그램을 GitHub 에서 돌려 봄 · 두 저장소와 두 사이트에는 아무것도 안 씀(열쇠 없음 · 읽기만) · 수만 찍고 내용은 안 찍음 · 공정표 10 · 12 준비
+name: real-build
+on:
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  uri:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: hkcpcgg/uriyagi, ref: lock-uri-1228, fetch-depth: 0, persist-credentials: false }
+      - run: pip install -q pillow || true; sudo apt-get install -y -qq fonts-noto-cjk >/dev/null
+      - run: time bash tools/gate/test_publish.sh
+  lf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: hkcpcgg/loveflow, ref: gate-all2-1228, fetch-depth: 0, persist-credentials: false }
+      - run: time bash tools/gate/test_publish.sh
