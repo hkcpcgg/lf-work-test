@@ -1,0 +1,18 @@
+# 시험 · 다른 작업이 점검(gate-check.yml)을 끝에 부르는 꼴이 도는지 (가짜 자료)
+name: call-test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
+  check:
+    needs: intake
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    uses: ./.github/workflows/gate-check.yml
