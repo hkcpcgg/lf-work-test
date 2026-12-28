@@ -1,0 +1,24 @@
+# 시험 · 261228 · 0번 총괄창 · loveflow 가지 gate-test-1228 의 「일부러 틀린 것이 막히나」를 GitHub 에서 한 번 돌려 봄 · 읽기만
+name: 상품 시험 막힘 보기
+on:
+  push:
+    branches: [product-drill-1228]
+permissions:
+  contents: read
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: hkcpcgg/loveflow
+          ref: gate-test-1228
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i playwright@1.48.2 >/dev/null && npx playwright install --with-deps chromium
+      - run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" bash tools/gate/test_product.sh
