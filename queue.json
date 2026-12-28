@@ -7,18 +7,6 @@
    "title": "가짜 자료 g35-a"
   },
   {
-   "branch": "g35-b",
-   "sha": "f8702831c13ceeb6df49b2758652b4e14d0e4be2",
-   "review": "5운영-1227-00",
-   "title": "가짜 자료 g35-b"
-  },
-  {
-   "branch": "g35-oldok",
-   "sha": "cb7c03985ab97e4af6e464131e06ff007092ddd9",
-   "review": "5운영-1227-00",
-   "title": "가짜 자료 g35-oldok"
-  },
-  {
    "branch": "g35-d",
    "sha": "e8b88c4375a14f585c8cfb0bf7b7a36a3d36c2eb",
    "review": "5운영-1227-00",
