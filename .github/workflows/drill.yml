@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: hkcpcgg/loveflow
-          ref: gate-test-1228
+          ref: gate-owner-1229
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -21,4 +21,8 @@ jobs:
           node-version: '20'
       - run: |
           mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i playwright@1.48.2 >/dev/null && npx playwright install --with-deps chromium
-      - run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" bash tools/gate/test_product.sh
+      - run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules" r=0
+          python3 tools/gate/test_intake.py || r=1
+          for t in test.sh test_check.sh test_intake_sh.sh test_publish.sh test_product.sh; do echo "== $t"; bash tools/gate/$t || r=1; done
+          exit $r
