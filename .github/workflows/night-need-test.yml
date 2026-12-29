@@ -1,0 +1,78 @@
+# 시험: 밤 점검 되돌리기(공정 13번) · 첫 물음은 run, 결과를 올린 뒤 둘째 물음은 skip 이어야 함
+name: night-need-test
+on:
+  push:
+    branches: [night-need-1229]
+permissions:
+  contents: read
+jobs:
+  need1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      go: ${{ steps.need.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: need
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EV: schedule
+        run: |
+          r=run
+          if [ "$EV" = "schedule" ]; then
+            r=$( (gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=std21&per_page=20" || true) | python3 tools/check/night_need.py || echo run )
+          fi
+          echo "go=$r" >> "$GITHUB_OUTPUT"
+          echo "밤 점검: $r" >> "$GITHUB_STEP_SUMMARY"
+  check:
+    needs: need1
+    if: always() && needs.need1.outputs.go != 'skip'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/check/test_night_need.py && echo '{}' > std21.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: std21
+          path: std21.json
+          retention-days: 1
+  need2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: check
+    if: always()
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      go: ${{ steps.need.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: need
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EV: schedule
+        run: |
+          r=run
+          if [ "$EV" = "schedule" ]; then
+            r=$( (gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=std21&per_page=20" || true) | python3 tools/check/night_need.py || echo run )
+          fi
+          echo "go=$r" >> "$GITHUB_OUTPUT"
+          echo "밤 점검: $r" >> "$GITHUB_STEP_SUMMARY"
+  check2:
+    needs: need2
+    if: always() && needs.need2.outputs.go != 'skip'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo '돌면 안 됨' && exit 1
+  verdict:
+    needs: [need1, need2, check, check2]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "첫째 ${{ needs.need1.outputs.go }} · 점검 ${{ needs.check.result }} · 둘째 ${{ needs.need2.outputs.go }} · 다시 점검 ${{ needs.check2.result }}"
+          test "${{ needs.need1.outputs.go }} ${{ needs.check.result }} ${{ needs.need2.outputs.go }} ${{ needs.check2.result }}" = "run success skip skipped"
