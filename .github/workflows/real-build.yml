@@ -1,21 +1,29 @@
-# 시험 · 우리 이야기 · 사랑흐름의 진짜 낱장 프로그램을 GitHub 에서 돌려 봄 · 두 저장소와 두 사이트에는 아무것도 안 씀(열쇠 없음 · 읽기만) · 수만 찍고 내용은 안 찍음 · 공정표 10 · 12 준비
+# 시험 · 우리 이야기 자물쇠(gate-uri2-1229)의 모든 시험을 GitHub 에서 돌려 봄 · 두 저장소와 두 사이트에는 아무것도 안 씀(열쇠 없음 · 읽기만) · 공정표 12
 name: real-build
 on:
   workflow_dispatch:
 permissions: { contents: read }
 jobs:
-  uri:
+  real:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-        with: { repository: hkcpcgg/uriyagi, ref: lock-uri-1228, fetch-depth: 0, persist-credentials: false }
+        with: { repository: hkcpcgg/uriyagi, ref: gate-uri2-1229, fetch-depth: 0, persist-credentials: false }
       - run: pip install -q pillow || true; sudo apt-get install -y -qq fonts-noto-cjk >/dev/null
       - run: time bash tools/gate/test_publish.sh
-  lf:
+  gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-        with: { repository: hkcpcgg/loveflow, ref: gate-all2-1228, fetch-depth: 0, persist-credentials: false }
-      - run: time bash tools/gate/test_publish.sh
+        with: { repository: hkcpcgg/uriyagi, ref: gate-uri2-1229, fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i playwright@1.48.2 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - run: python3 tools/gate/test_intake.py | tail -1
+      - run: bash tools/gate/test_check.sh | tail -1
+      - run: bash tools/gate/test_intake_sh.sh | tail -1
+      - run: bash tools/gate/test.sh | tail -1
+      - run: bash tools/gate/test_auto.sh "$PWD" | tail -1
+      - run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" bash tools/gate/test_product.sh
